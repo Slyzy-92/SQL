@@ -179,6 +179,56 @@ EXCEPTION WHEN foreign_key_violation THEN
     RAISE NOTICE 'PASS [Uji 4b]: COMPOSITE FK (fk_reviews_library_entry) mencegah ulasan tanpa kepemilikan game.';
 END $$;
 
+--4c. DELETE yang ditolak oleh ON DELETE RESTRICT
+--Menghapus developer yang masih memiliki game terdaftar harus ditolak
+DO $$
+BEGIN
+    DELETE FROM developers WHERE developer_id = 1;
+    RAISE EXCEPTION 'FAIL [UJI 4c]: Seharusnya menolak DELETE untuk developer yang masih punya game!';
+EXCEPTION WHEN foreign_key_violation THEN
+    RAISE NOTICE 'PASS [UJI 4c]: ON DELETE RESTRICT menolak penghapusan developer yang masih direferensikan oleh games.';
+END $$;
+
+--4d. DELETE yang merambat otomatis via ON DELETE CASCADE (diuji dalam blok rollback agar data tetap utuh)
+DO $$
+DECLARE
+    v_test_purchase_id INTEGER;
+    v_child_before INTEGER;
+    v_child_after INTEGER;
+BEGIN
+    BEGIN
+        --Buat 1 transaksi uji sementara beserta 1 item anaknya
+        INSERT INTO purchases (user_id, total_amount, payment_method, discount_percent)
+        VALUES (1, 19.99, 'PayPal', 0.00)
+        RETURNING purchase_id INTO v_test_purchase_id;
+
+        INSERT INTO purchase_items (purchase_id, game_id, unit_price)
+        VALUES (v_test_purchase_id, 1, 19.99);
+
+        SELECT COUNT(*) INTO v_child_before
+        FROM purchase_items WHERE purchase_id = v_test_purchase_id;
+
+        --Hapus induk (purchases) -> baris anak di purchase_items harus ikut terhapus (CASCADE)
+        DELETE FROM purchases WHERE purchase_id = v_test_purchase_id;
+
+        SELECT COUNT(*) INTO v_child_after
+        FROM purchase_items WHERE purchase_id = v_test_purchase_id;
+
+        IF v_child_before <> 1 OR v_child_after <> 0 THEN
+            RAISE EXCEPTION 'FAIL [UJI 4d]: ON DELETE CASCADE gagal merambatkan penghapusan ke purchase_items!'
+        END IF;
+
+        RAISE NOTICE 'PASS [UJI 4d]: ON DELETE CASCADE berhasil menghapus baris anak di purchase_items secara otomatis (1 -> 0).'
+
+        --Picu rollback internal agar sequence/data tetap bersih
+        RAISE EXCEPTION 'ROLLBACK_TEST_4d';
+    EXCEPTION WHEN OTHERS THEN
+        IF SQLERMM <> 'ROLLBACK_TEST_4d' THEN
+            RAISE;
+        END IF;
+    END;
+END $$;
+
 -- UJI 5: Simulasi transaksi atomik (ROLLBACK otomatis jika langkah kedua gagal)
 DO $$
 DECLARE

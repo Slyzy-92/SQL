@@ -6,19 +6,19 @@
 SET search_path TO steam_store;
 
 --1. Ekspor VIEW Pendapatan & Transaksi Bulanan
-\copy (SELECT * FROM steam_store.v_monthly_revenue) TO 'exports/01_monthly_revenue.csv' WITH CSV HEADER
+\copy (SELECT * FROM steam_store.v_monthly_revenue) TO 'dashboard/01_monthly_revenue.csv' WITH CSV HEADER
 
 --2. Ekspor VIEW Peringkat Teratas Penjualan Game
-\copy (SELECT * FROM steam_store.v_top_games_sales) TO 'exports/02_top_games_sales.csv' WITH CSV HEADER
+\copy (SELECT * FROM steam_store.v_top_games_sales) TO 'dashboard/02_top_games_sales.csv' WITH CSV HEADER
 
 --3. Ekspor VIEW Ringkasan Ulasan & Label Sentimen Steam
-\copy (SELECT * FROM steam_store.v_game_reviews_summary) TO 'exports/03_game_reviews_summary.csv' WITH CSV HEADER
+\copy (SELECT * FROM steam_store.v_game_reviews_summary) TO 'dashboard/03_game_reviews_summary.csv' WITH CSV HEADER
 
 --4. Ekspor VIEW Aktivitas Peminjaman Family Sharing
-\copy (SELECT * FROM steam_store.v_family_sharing_activity) TO 'exports/04_family_sharing_activity.csv' WITH CSV HEADER
+\copy (SELECT * FROM steam_store.v_family_sharing_activity) TO 'dashboard/04_family_sharing_activity.csv' WITH CSV HEADER
 
 --5. Ekspor VIEW Pendapatan Berdasarkan Region Pengguna dan Metode Pembayaran
-\copy (SELECT * FROM steam_store.v_region_payment_sales) TO 'exports/05_region_payment_sales.csv' WITH CSV HEADER
+\copy (SELECT * FROM steam_store.v_region_payment_sales) TO 'dashboard/05_region_payment_sales.csv' WITH CSV HEADER
 
 --6. Ekspor VIEW Kinerja Penjualan Dan Judul Game per Genre
-\copy (SELECT * FROM steam_store.v_genre_performance) TO 'exports/06_genre_performance.csv' WITH CSV HEADER
+\copy (SELECT * FROM steam_store.v_genre_performance) TO 'dashboard/06_genre_performance.csv' WITH CSV HEADER

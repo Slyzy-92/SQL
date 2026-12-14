@@ -122,12 +122,12 @@ psql -U postgres -d steam_store_db -f 06_uji.sql
 
 * **DBMS:** PostgreSQL 19 (SQL Shell)
 * **Code Editor & Version Control:** Visual Studio Code, Git, & GitHub
-* **Desain ERD:** dbdiagram.io / Draw.io (`erd.png`)
+* **Desain ERD:** draw.io (`erd.png`)
 * **Visualisasi & BI Dashboard:** Tableau Public (menggunakan sumber data CSV hasil ekspor dari `VIEW` melalui `05_export.sql`)
 
 ---
 
 ## 6. Tautan Dashboard Interaktif
 
-* **Dashboard Tableau Public:** **[Masukkan Tautan URL Tableau Public Kelompok Anda di Sini]**
+* **Dashboard Tableau Public:** https://public.tableau.com/app/profile/emir.ali5388/viz/Steam_Store_Analytics/SteamStoreAnalytics?publish=yes
 * **Repositori GitHub:** https://github.com/Slyzy-92/SQL

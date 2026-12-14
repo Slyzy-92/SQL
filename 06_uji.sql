@@ -185,7 +185,7 @@ DO $$
 BEGIN
     DELETE FROM developers WHERE developer_id = 1;
     RAISE EXCEPTION 'FAIL [UJI 4c]: Seharusnya menolak DELETE untuk developer yang masih punya game!';
-EXCEPTION WHEN foreign_key_violation THEN
+EXCEPTION WHEN restrict_violation OR foreign_key_violation THEN
     RAISE NOTICE 'PASS [UJI 4c]: ON DELETE RESTRICT menolak penghapusan developer yang masih direferensikan oleh games.';
 END $$;
 
@@ -215,10 +215,10 @@ BEGIN
         FROM purchase_items WHERE purchase_id = v_test_purchase_id;
 
         IF v_child_before <> 1 OR v_child_after <> 0 THEN
-            RAISE EXCEPTION 'FAIL [UJI 4d]: ON DELETE CASCADE gagal merambatkan penghapusan ke purchase_items!'
+            RAISE EXCEPTION 'FAIL [UJI 4d]: ON DELETE CASCADE gagal merambatkan penghapusan ke purchase_items!';
         END IF;
 
-        RAISE NOTICE 'PASS [UJI 4d]: ON DELETE CASCADE berhasil menghapus baris anak di purchase_items secara otomatis (1 -> 0).'
+        RAISE NOTICE 'PASS [UJI 4d]: ON DELETE CASCADE berhasil menghapus baris anak di purchase_items secara otomatis (1 -> 0).';
 
         --Picu rollback internal agar sequence/data tetap bersih
         RAISE EXCEPTION 'ROLLBACK_TEST_4d';

@@ -1,0 +1,16 @@
+region,payment_method,total_orders,total_revenue,avg_order_value
+East Asia,Credit Card,20,879.80,43.99
+East Asia,PayPal,15,719.85,47.99
+East Asia,Steam Wallet,15,689.85,45.99
+Europe,PayPal,19,889.81,46.83
+Europe,Steam Wallet,16,739.84,46.24
+Europe,Credit Card,15,663.85,44.26
+North America,Steam Wallet,17,789.83,46.46
+North America,PayPal,16,759.84,47.49
+North America,Credit Card,15,643.85,42.92
+South America,PayPal,16,759.84,47.49
+South America,Steam Wallet,16,739.84,46.24
+South America,Credit Card,14,627.86,44.85
+Southeast Asia,Steam Wallet,16,739.84,46.24
+Southeast Asia,Credit Card,16,703.84,43.99
+Southeast Asia,PayPal,14,669.86,47.85

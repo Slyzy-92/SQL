@@ -1,0 +1,12 @@
+game_id,game_title,total_loans,active_loans,returned_loans,revoked_loans,avg_loan_days
+9,Friend,6,1,5,0,11.2
+8,SF Noire,4,1,3,0,11.7
+10,Grand Buy Auto V,4,1,3,0,7.0
+4,Resident Good Biohazard,3,0,3,0,9.3
+5,Resident Good Town,3,1,2,0,7.0
+7,Ace Lawyer: Phoenix Fly,3,0,3,0,7.0
+1,Final Reality 16,2,0,2,0,14.0
+3,Dark Cinders III,2,0,2,0,10.5
+2,Elden Souls,1,1,0,0,
+6,Monster Killer Wilds,1,0,1,0,14.0
+12,Cyberpunk 2088,1,0,1,0,7.0

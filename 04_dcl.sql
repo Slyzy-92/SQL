@@ -59,7 +59,9 @@ GRANT SELECT ON
     steam_store.v_monthly_revenue,
     steam_store.v_top_games_sales,
     steam_store.v_game_reviews_summary,
-    steam_store.v_family_sharing_activity
+    steam_store.v_family_sharing_activity,
+    steam_store.v_region_payment_sales,
+    steam_store.v_genre_performance
 TO steam_store_report;
 
 --5. USER DASHBOARD (dashboard_reader) (LOGIN, anggota role steam_store_report)

@@ -210,35 +210,93 @@ SELECT (SELECT rolsuper FROM pg_roles WHERE rolname = current_user) AS is_superu
 \if :is_superuser
 
 -- UJI 6: Pengujian Keamanan DCL (steam_store_app & dashboard_reader)
--- 6a. steam_store_app dilarang melakukan DELETE
-SET ROLE steam_store_app;
-DO $$
-BEGIN
-    DELETE FROM steam_store.genres WHERE genre_id = 1;
-    RAISE EXCEPTION 'FAIL [Uji 6a]: steam_store_app seharusnya dilarang DELETE!';
-EXCEPTION WHEN insufficient_privilege THEN
-    RAISE NOTICE 'PASS [Uji 6a]: Role steam_store_app diblokir dari operasi DELETE.';
-END $$;
-RESET ROLE;
-
--- 6b. dashboard_reader boleh membaca VIEW (via steam_store_report), dilarang membaca tabel dasar
+-- 6.1 Bukti 1: dashboard_reader bisa membaca VIEW, tetapi ditolak membaca tabel dasar
 SET ROLE dashboard_reader;
 DO $$
 DECLARE
     v_rows INTEGER;
 BEGIN
     SELECT COUNT(*) INTO v_rows FROM steam_store.v_monthly_revenue;
-    RAISE NOTICE 'PASS [Uji 6b]: dashboard_reader berhasil membaca VIEW (% baris).', v_rows;
+    RAISE NOTICE 'PASS [Bukti DCL 1a]: dashboard_reader berhasil membaca VIEW v_monthly_revenue (% baris).', v_rows;
 END $$;
 
 DO $$
 BEGIN
     PERFORM * FROM steam_store.users LIMIT 1;
-    RAISE EXCEPTION 'FAIL [Uji 6c]: dashboard_reader seharusnya diblokir dari tabel dasar users!';
+    RAISE EXCEPTION 'FAIL [Bukti DCL 1b]: dashboard_reader seharusnya ditolak membaca tabel dasar users!';
 EXCEPTION WHEN insufficient_privilege THEN
-    RAISE NOTICE 'PASS [Uji 6c]: dashboard_reader diblokir dari akses langsung ke tabel dasar.';
+    RAISE NOTICE 'PASS [Bukti DCL 1b]: dashboard_reader ditolak saat membaca tabel dasar users.';
 END $$;
 RESET ROLE;
+
+-- 6.2 Bukti 2: Role app (steam_store_app) bisa INSERT, tetapi ditolak saat DELETE dan DROP TABLE
+SET ROLE steam_store_app;
+DO $$
+DECLARE
+    v_new_id INTEGER;
+BEGIN
+    INSERT INTO steam_store.genres (genre_name)
+    VALUES ('Temp_DCL_Test_Genre')
+    RETURNING genre_id INTO v_new_id;
+    RAISE NOTICE 'PASS [Bukti DCL 2a]: steam_store_app berhasil melakukan INSERT (genre_id=%).', v_new_id;
+END $$;
+
+DO $$
+BEGIN
+    DELETE FROM steam_store.genres WHERE genre_name = 'Temp_DCL_Test_Genre';
+    RAISE EXCEPTION 'FAIL [Bukti DCL 2b]: steam_store_app seharusnya ditolak saat DELETE!';
+EXCEPTION WHEN insufficient_privilege THEN
+    RAISE NOTICE 'PASS [Bukti DCL 2b]: steam_store_app ditolak saat melakukan DELETE.';
+END $$;
+
+DO $$
+BEGIN
+    DROP TABLE steam_store.genres;
+    RAISE EXCEPTION 'FAIL [Bukti DCL 2c]: steam_store_app seharusnya ditolak saat DROP TABLE!';
+EXCEPTION WHEN insufficient_privilege THEN
+    RAISE NOTICE 'PASS [Bukti DCL 2c]: steam_store_app ditolak saat melakukan DROP TABLE.';
+END $$;
+RESET ROLE;
+
+-- Bersihkan baris uji sementara & kembalikan sequence sebagai superuser agar data tetap bersih
+DELETE FROM steam_store.genres WHERE genre_name = 'Temp_DCL_Test_Genre';
+SELECT setval(pg_get_serial_sequence('steam_store.genres', 'genre_id'), (SELECT MAX(genre_id) FROM steam_store.genres));
+
+-- 6.3 Bukti 3: Satu siklus GRANT -> uji berhasil -> REVOKE -> uji ulang sampai ditolak
+GRANT SELECT ON steam_store.genres TO steam_store_report;
+
+SET ROLE dashboard_reader;
+DO $$
+DECLARE
+    v_cnt INTEGER;
+BEGIN
+    SELECT COUNT(*) INTO v_cnt FROM steam_store.genres;
+    RAISE NOTICE 'PASS [Bukti DCL 3a - Setelah GRANT]: dashboard_reader berhasil SELECT genres (% baris).', v_cnt;
+END $$;
+RESET ROLE;
+
+REVOKE SELECT ON steam_store.genres FROM steam_store_report;
+
+SET ROLE dashboard_reader;
+DO $$
+BEGIN
+    PERFORM * FROM steam_store.genres LIMIT 1;
+    RAISE EXCEPTION 'FAIL [Bukti DCL 3b]: dashboard_reader seharusnya ditolak setelah REVOKE!';
+EXCEPTION WHEN insufficient_privilege THEN
+    RAISE NOTICE 'PASS [Bukti DCL 3b - Setelah REVOKE]: dashboard_reader kembali ditolak membaca genres.';
+END $$;
+RESET ROLE;
+
+-- 6.4 Bukti 4: Daftar hak akhir dari information_schema.role_table_grants
+SELECT
+    grantee,
+    table_schema,
+    table_name,
+    privilege_type
+FROM information_schema.role_table_grants
+WHERE table_schema = 'steam_store'
+  AND grantee IN ('steam_store_admin', 'steam_store_app', 'steam_store_report', 'dashboard_reader')
+ORDER BY grantee, table_name, privilege_type;
 
 \else
 \echo 'SKIP [Uji 6]: pengujian DCL memerlukan superuser (SET ROLE). Jalankan ulang sebagai postgres setelah 04_dcl.sql.'

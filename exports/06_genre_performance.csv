@@ -1,0 +1,11 @@
+genre_id,genre_name,total_games,units_sold,total_genre_revenue
+1,Action,11,180,8678.20
+5,Shooter,7,120,6198.80
+2,Adventure,8,140,5858.60
+6,RPG,6,100,5159.00
+3,Open World,7,100,4519.00
+7,Fantasy,4,60,2759.40
+4,Horror,2,40,1799.60
+8,Soulslike,2,40,1799.60
+10,Sci-Fi,1,20,1199.80
+9,Visual Novel,1,20,539.80

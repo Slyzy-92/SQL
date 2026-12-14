@@ -221,11 +221,9 @@ BEGIN
         RAISE NOTICE 'PASS [UJI 4d]: ON DELETE CASCADE berhasil menghapus baris anak di purchase_items secara otomatis (1 -> 0).';
 
         --Picu rollback internal agar sequence/data tetap bersih
-        RAISE EXCEPTION 'ROLLBACK_TEST_4d';
-    EXCEPTION WHEN OTHERS THEN
-        IF SQLERMM <> 'ROLLBACK_TEST_4d' THEN
-            RAISE;
-        END IF;
+        RAISE EXCEPTION USING ERRCODE = 'P0099';
+    EXCEPTION WHEN SQLSTATE 'P0099' THEN
+        NULL;
     END;
 END $$;
 

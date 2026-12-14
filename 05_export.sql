@@ -1,7 +1,7 @@
 --DESKRIPSI: Ekspor 6 VIEW ke format
 --           CSV (UTF-8 dengan HEADER) untuk visualisasi di Tableau Public
---PRASYARAT: Jalankan psql dari folder SQL/ (path 'exports/' relatif terhadap direktori kerja psql);
---            folder exports/ harus sudah ada.
+--PRASYARAT: Jalankan psql dari folder SQL/ (path 'dashboard/' relatif terhadap direktori kerja psql);
+--            folder dashboard/ harus sudah ada.
 
 SET search_path TO steam_store;
 

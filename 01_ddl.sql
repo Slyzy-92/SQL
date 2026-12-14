@@ -243,7 +243,7 @@ CREATE INDEX idx_games_title ON games(title);
 --INDEX 4: Mempercepat agregasi pengeluaran user
 CREATE INDEX idx_purchases_user_id ON purchases(user_id);
 
--- 4 VIEW
+-- 6 VIEW
 
 --VIEW 1: Tren pendapatan kotor, volume transaksi, rata-rata belanja, dan rata-rata diskon per bulan
 CREATE VIEW v_monthly_revenue AS
@@ -327,3 +327,30 @@ FROM games g
 JOIN game_loans gl ON g.game_id = gl.game_id
 GROUP BY g.game_id, g.title
 ORDER BY total_loans DESC, g.game_id;
+
+--VIEW 5: Pendapatan dan volume transaksi berdasarkan region (wilayah) pengguna dan metode pembayaran
+CREATE VIEW v_region_payment_sales AS
+SELECT
+    u.region,
+    p.payment_method,
+    COUNT(p.purchase_id) AS total_transactions,
+    SUM(p.total_amount) AS total_revenue,
+    ROUND(AVG(p.total_amount), 2) AS avg_order_value
+FROM users u
+JOIN purchases p ON u.user_id = p.user_id
+GROUP BY u.region, p.payment_method
+ORDER BY total_revenue DESC, u.region, p.payment_method;
+
+--VIEW 6: Kinerja penjualan dan jumlah judul game per genre
+CREATE VIEW v_genre_performance AS
+SELECT
+    gn.genre_id,
+    gn.genre_name,
+    COUNT(DISTINCT gg.game_id) AS total_games,
+    COUNT(pi.purchase_item_id) AS units_sold,
+    COALESCE(SUM(pi.unit_price), 0) AS total_genre_revenue
+FROM genres gn
+LEFT JOIN game_genres gg ON gn.genre_id = gg.genre_id
+LEFT JOIN purchase_items pi ON gg.game_id = pi.game_id
+GROUP BY gn.genre_id, gn.genre_name
+ORDER BY total_revenue DESC, units_sold DESC, gn.genre_id;

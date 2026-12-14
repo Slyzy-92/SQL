@@ -353,4 +353,4 @@ FROM genres gn
 LEFT JOIN game_genres gg ON gn.genre_id = gg.genre_id
 LEFT JOIN purchase_items pi ON gg.game_id = pi.game_id
 GROUP BY gn.genre_id, gn.genre_name
-ORDER BY total_revenue DESC, units_sold DESC, gn.genre_id;
+ORDER BY total_genre_revenue DESC, units_sold DESC, gn.genre_id;
